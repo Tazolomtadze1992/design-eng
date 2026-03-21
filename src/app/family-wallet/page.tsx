@@ -22,7 +22,7 @@ export default function FamilyWalletPage() {
 
         <section>
           <Container>
-            <div className="border-shadow overflow-hidden bg-[#F8F8F8]">
+            <div className="overflow-hidden border-shadow bg-transparent">
               <FamilyWallet />
             </div>
           </Container>

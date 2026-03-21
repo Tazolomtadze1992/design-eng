@@ -1,4 +1,4 @@
-export type FamilyWalletMode = "idle" | "expanded" | "customize";
+export type FamilyWalletMode = "idle" | "expanded" | "customize" | "editNickname";
 
 export type FamilyWalletPaletteColor = {
   id: string;
@@ -12,4 +12,5 @@ export type FamilyWalletState = {
   mode: FamilyWalletMode;
   selectedColorId: string;
   previousColorId: string | null;
+  nickname: string;
 };

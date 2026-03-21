@@ -10,32 +10,144 @@ import type {
 
 const PALETTE: FamilyWalletPaletteColor[] = [
   {
-    id: "charcoal",
-    name: "Charcoal",
-    cardBackground: "#1E2227",
-    cardForeground: "#F4F3EF",
-    accent: "#4D76FF",
+    id: "ff005a",
+    name: "#FF005A",
+    cardBackground: "#FF005A",
+    cardForeground: "#FFFFFF",
+    accent: "#FF005A",
   },
   {
-    id: "sand",
-    name: "Sand",
-    cardBackground: "#E8DCCB",
-    cardForeground: "#342B23",
-    accent: "#D28F56",
+    id: "ff009d",
+    name: "#FF009D",
+    cardBackground: "#FF009D",
+    cardForeground: "#FFFFFF",
+    accent: "#FF009D",
   },
   {
-    id: "sage",
-    name: "Sage",
-    cardBackground: "#CBD7CC",
-    cardForeground: "#1F2A22",
-    accent: "#7A9983",
+    id: "ff02ff",
+    name: "#FF02FF",
+    cardBackground: "#FF02FF",
+    cardForeground: "#FFFFFF",
+    accent: "#FF02FF",
   },
   {
-    id: "plum",
-    name: "Plum",
-    cardBackground: "#57415C",
-    cardForeground: "#F8F1F8",
-    accent: "#D89BE2",
+    id: "ab49ff",
+    name: "#AB49FF",
+    cardBackground: "#AB49FF",
+    cardForeground: "#FFFFFF",
+    accent: "#AB49FF",
+  },
+  {
+    id: "5d45ff",
+    name: "#5D45FF",
+    cardBackground: "#5D45FF",
+    cardForeground: "#FFFFFF",
+    accent: "#5D45FF",
+  },
+  {
+    id: "0084ff",
+    name: "#0084FF",
+    cardBackground: "#0084FF",
+    cardForeground: "#FFFFFF",
+    accent: "#0084FF",
+  },
+  {
+    id: "00b5ff",
+    name: "#00B5FF",
+    cardBackground: "#00B5FF",
+    cardForeground: "#FFFFFF",
+    accent: "#00B5FF",
+  },
+  {
+    id: "00abf5",
+    name: "#00ABF5",
+    cardBackground: "#00ABF5",
+    cardForeground: "#FFFFFF",
+    accent: "#00ABF5",
+  },
+  {
+    id: "00c2cd",
+    name: "#00C2CD",
+    cardBackground: "#00C2CD",
+    cardForeground: "#FFFFFF",
+    accent: "#00C2CD",
+  },
+  {
+    id: "00bf76",
+    name: "#00BF76",
+    cardBackground: "#00BF76",
+    cardForeground: "#FFFFFF",
+    accent: "#00BF76",
+  },
+  {
+    id: "00ce2c",
+    name: "#00CE2C",
+    cardBackground: "#00CE2C",
+    cardForeground: "#FFFFFF",
+    accent: "#00CE2C",
+  },
+  {
+    id: "39d100",
+    name: "#39D100",
+    cardBackground: "#39D100",
+    cardForeground: "#1A1A1A",
+    accent: "#39D100",
+  },
+  {
+    id: "ffac00",
+    name: "#FFAC00",
+    cardBackground: "#FFAC00",
+    cardForeground: "#1A1A1A",
+    accent: "#FFAC00",
+  },
+  {
+    id: "ff9300",
+    name: "#FF9300",
+    cardBackground: "#FF9300",
+    cardForeground: "#1A1A1A",
+    accent: "#FF9300",
+  },
+  {
+    id: "ff5a00",
+    name: "#FF5A00",
+    cardBackground: "#FF5A00",
+    cardForeground: "#FFFFFF",
+    accent: "#FF5A00",
+  },
+  {
+    id: "ff002c",
+    name: "#FF002C",
+    cardBackground: "#FF002C",
+    cardForeground: "#FFFFFF",
+    accent: "#FF002C",
+  },
+  {
+    id: "d8b035",
+    name: "#D8B035",
+    cardBackground: "#D8B035",
+    cardForeground: "#1A1A1A",
+    accent: "#D8B035",
+  },
+  {
+    id: "da8539",
+    name: "#DA8539",
+    cardBackground: "#DA8539",
+    cardForeground: "#1A1A1A",
+    accent: "#DA8539",
+  },
+  {
+    id: "00356c",
+    name: "#00356C",
+    cardBackground: "#00356C",
+    cardForeground: "#FFFFFF",
+    accent: "#00356C",
+  },
+  {
+    id: "1a1a1a",
+    name: "#1A1A1A",
+    cardBackground: "#1A1A1A",
+    cardForeground: "#FFFFFF",
+    accent: "#1A1A1A",
   },
 ];
 
@@ -43,10 +155,12 @@ const INITIAL_STATE: FamilyWalletState = {
   mode: "idle",
   selectedColorId: PALETTE[0].id,
   previousColorId: null,
+  nickname: "Tazo",
 };
 
-const EXPANDED_CARD_WIDTH = 420;
-const EXPANDED_CARD_HEIGHT = 294;
+const EXPANDED_CARD_WIDTH = 400;
+const EXPANDED_CARD_HEIGHT = 240;
+const CUSTOMIZE_STACK_GAP = 12;
 
 type OverlayGeometry = {
   top: number;
@@ -62,8 +176,10 @@ export function FamilyWallet() {
   const [isClosing, setIsClosing] = useState(false);
   const [isBackdropVisible, setIsBackdropVisible] = useState(false);
   const [isCustomizeButtonVisible, setIsCustomizeButtonVisible] = useState(false);
+  const [isCustomizeEntryActive, setIsCustomizeEntryActive] = useState(false);
   const [overlayGeometry, setOverlayGeometry] = useState<OverlayGeometry | null>(null);
   const idleCardRef = useRef<HTMLDivElement>(null);
+  const customizeControlsRef = useRef<HTMLDivElement>(null);
 
   const selectedColor = useMemo(
     () =>
@@ -71,14 +187,14 @@ export function FamilyWallet() {
     [state.selectedColorId]
   );
 
-  const isCustomizing = state.mode === "customize";
+  const isCustomizing = state.mode === "customize" || state.mode === "editNickname";
+  const isEditingNickname = state.mode === "editNickname";
 
   const getCenteredGeometry = () => {
     const width = Math.min(EXPANDED_CARD_WIDTH, window.innerWidth - 32);
-    const height = EXPANDED_CARD_HEIGHT;
     const left = (window.innerWidth - width) / 2;
-    const top = (window.innerHeight - height) / 2;
-    return { width, height, left, top };
+    const top = (window.innerHeight - EXPANDED_CARD_HEIGHT) / 2;
+    return { width, height: EXPANDED_CARD_HEIGHT, left, top };
   };
 
   const openExpanded = () => {
@@ -123,10 +239,74 @@ export function FamilyWallet() {
   };
 
   const openCustomize = () => {
+    setIsCustomizeEntryActive(false);
     setState((current) => ({
       ...current,
       mode: "customize",
     }));
+
+    window.requestAnimationFrame(() => {
+      const controlsHeight = customizeControlsRef.current?.getBoundingClientRect().height ?? 0;
+      const target = getCenteredGeometry();
+      const stackOffset = (CUSTOMIZE_STACK_GAP + controlsHeight) / 2;
+
+      setOverlayGeometry((current) =>
+        current
+          ? {
+              top: target.top - stackOffset,
+              left: target.left,
+              width: target.width,
+              height: target.height,
+            }
+          : current
+      );
+
+      window.requestAnimationFrame(() => {
+        setIsCustomizeEntryActive(true);
+      });
+    });
+  };
+
+  const openEditNickname = () => {
+    setIsCustomizeEntryActive(false);
+    setState((current) => ({ ...current, mode: "editNickname" }));
+
+    const target = getCenteredGeometry();
+    setOverlayGeometry((current) =>
+      current
+        ? { top: target.top, left: target.left, width: target.width, height: target.height }
+        : current
+    );
+  };
+
+  const closeEditNickname = () => {
+    setState((current) => ({ ...current, mode: "customize" }));
+
+    window.requestAnimationFrame(() => {
+      const controlsHeight = customizeControlsRef.current?.getBoundingClientRect().height ?? 0;
+      const target = getCenteredGeometry();
+      const stackOffset = (CUSTOMIZE_STACK_GAP + controlsHeight) / 2;
+
+      setOverlayGeometry((current) =>
+        current
+          ? { top: target.top - stackOffset, left: target.left, width: target.width, height: target.height }
+          : current
+      );
+
+      window.requestAnimationFrame(() => {
+        setIsCustomizeEntryActive(true);
+      });
+    });
+  };
+
+  const handleCardAction = () => {
+    if (state.mode === "expanded") openCustomize();
+    else if (state.mode === "customize") openEditNickname();
+    else if (state.mode === "editNickname") closeEditNickname();
+  };
+
+  const setNickname = (value: string) => {
+    setState((current) => ({ ...current, nickname: value }));
   };
 
   const closeToIdle = () => {
@@ -140,6 +320,7 @@ export function FamilyWallet() {
       setIsClosing(false);
       setIsBackdropVisible(false);
       setIsCustomizeButtonVisible(false);
+      setIsCustomizeEntryActive(false);
       setOverlayGeometry(null);
       return;
     }
@@ -155,6 +336,7 @@ export function FamilyWallet() {
       setIsClosing(false);
       setIsBackdropVisible(false);
       setIsCustomizeButtonVisible(false);
+      setIsCustomizeEntryActive(false);
       setOverlayGeometry(null);
       return;
     }
@@ -165,6 +347,7 @@ export function FamilyWallet() {
     setIsClosing(true);
     setIsBackdropVisible(false);
     setIsCustomizeButtonVisible(false);
+    setIsCustomizeEntryActive(false);
     setState((current) => ({
       ...current,
       mode: "expanded",
@@ -202,6 +385,7 @@ export function FamilyWallet() {
     setIsOpening(false);
     setIsBackdropVisible(false);
     setIsCustomizeButtonVisible(false);
+    setIsCustomizeEntryActive(false);
     setOverlayGeometry(null);
     setState((current) => ({
       ...current,
@@ -221,6 +405,7 @@ export function FamilyWallet() {
             color={selectedColor}
             onOpen={openExpanded}
             onCustomize={openCustomize}
+            nickname={state.nickname}
           />
         </div>
       </div>
@@ -231,8 +416,8 @@ export function FamilyWallet() {
             type="button"
             onClick={closeToIdle}
             className={isBackdropVisible
-              ? "absolute inset-0 bg-black/20 backdrop-blur-sm opacity-100 transition-opacity duration-300"
-              : "absolute inset-0 bg-black/20 backdrop-blur-sm opacity-0 transition-opacity duration-300"}
+              ? "absolute inset-0 bg-white/50 backdrop-blur-sm opacity-100 transition-opacity duration-300"
+              : "absolute inset-0 bg-white/50 backdrop-blur-sm opacity-0 transition-opacity duration-300"}
             aria-label="Close family wallet overlay"
           />
 
@@ -251,30 +436,49 @@ export function FamilyWallet() {
             }}
           >
             <div
-              className={isCustomizing
-                ? "h-full w-full transition-transform duration-200 -translate-y-4"
-                : "h-full w-full transition-transform duration-200"}
+              className={isCustomizing && isCustomizeEntryActive && !isEditingNickname
+                ? "h-full w-full -translate-y-6 transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                : "h-full w-full translate-y-0 transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]"}
             >
-              <FamilyWalletCard
-                mode={state.mode}
-                color={selectedColor}
-                onOpen={openExpanded}
-                onCustomize={openCustomize}
-                surfaceMode="fill"
-                customizeButtonClassName={
-                  isCustomizeButtonVisible
-                    ? "translate-y-0 opacity-100 blur-0"
-                    : "translate-y-1 opacity-0 blur-[6px]"
-                }
-              />
+              <div className="h-full w-full">
+                <FamilyWalletCard
+                  mode={state.mode}
+                  color={selectedColor}
+                  onOpen={openExpanded}
+                  onCustomize={handleCardAction}
+                  surfaceMode="fill"
+                  customizeButtonLabelMode={
+                    isEditingNickname
+                      ? "done"
+                      : isCustomizing && isCustomizeEntryActive
+                        ? "editNickname"
+                        : "customize"
+                  }
+                  customizeButtonClassName={
+                    isCustomizeButtonVisible
+                      ? "translate-y-0 opacity-100 blur-0"
+                      : "translate-y-1 opacity-0 blur-[6px]"
+                  }
+                  nickname={state.nickname}
+                  onNicknameChange={setNickname}
+                  isEditingNickname={isEditingNickname}
+                />
+              </div>
             </div>
 
             {isCustomizing ? (
-              <div className="mt-6 flex justify-center">
+              <div
+                ref={customizeControlsRef}
+                className={isCustomizeEntryActive
+                  ? "absolute left-1/2 top-full mt-3 flex -translate-x-1/2 translate-y-0 justify-center opacity-100 blur-0 transition-[opacity,filter,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  : "absolute left-1/2 top-full mt-3 flex -translate-x-1/2 translate-y-2 justify-center opacity-0 blur-[12px] transition-[opacity,filter,transform] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]"}
+              >
                 <FamilyWalletPalette
                   colors={PALETTE}
                   selectedColorId={state.selectedColorId}
+                  previousColorId={state.previousColorId}
                   onSelect={selectColor}
+                  onSave={closeToIdle}
                 />
               </div>
             ) : null}
